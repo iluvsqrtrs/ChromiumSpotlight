@@ -1,0 +1,1 @@
+Nothing should be ignored in this case, as the changes consist only of source code and configuration files (.js, .json, .css, .md) without any build artifacts, dependencies, or temporary files.
