@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Helium Spotlight</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #15171c;
+    --surface: #1c1f26;
+    --surface2: #232730;
+    --border: rgba(255,255,255,0.07);
+    --accent: #87a6a6;
+    --accent-dim: rgba(135,166,166,0.12);
+    --text: #e4e4e4;
+    --text-muted: rgba(255,255,255,0.35);
+    --red: #e05c5c;
+    --radius: 10px;
+  }
+
+  body {
+    width: 480px;
+    min-height: 560px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Header ─────────────────────────────────────────────────────────────── */
+  .hs-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 20px 14px;
+    border-bottom: 0.5px solid var(--border);
+  }
+
+  .hs-logo {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--accent-dim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .hs-logo svg { width: 15px; height: 15px; stroke: var(--accent); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .hs-header h1 { font-size: 14px; font-weight: 500; }
+  .hs-header p { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+  .hs-header-text { flex: 1; }
+
+  .hs-save-btn {
+    background: var(--accent-dim);
+    color: var(--accent);
+    border: 0.5px solid rgba(135,166,166,0.25);
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .hs-save-btn:hover { background: rgba(135,166,166,0.25); }
+  .hs-save-btn.saved { color: #6fbf82; border-color: rgba(111,191,130,0.3); background: rgba(111,191,130,0.12); }
+
+  /* ── Tabs ────────────────────────────────────────────────────────────────── */
+  .hs-tabs {
+    display: flex;
+    gap: 0;
+    padding: 0 20px;
+    border-bottom: 0.5px solid var(--border);
+  }
+
+  .hs-tab {
+    padding: 10px 14px;
+    font-size: 12px;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: color 0.12s, border-color 0.12s;
+    user-select: none;
+  }
+
+  .hs-tab:hover { color: var(--text); }
+  .hs-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* ── Panels ──────────────────────────────────────────────────────────────── */
+  .hs-panel { display: none; flex-direction: column; gap: 0; overflow-y: auto; flex: 1; padding: 16px 20px; }
+  .hs-panel.active { display: flex; }
+
+  /* ── Section ─────────────────────────────────────────────────────────────── */
+  .hs-section {
+    margin-bottom: 20px;
+  }
+
+  .hs-section-title {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  /* ── Form items ──────────────────────────────────────────────────────────── */
+  .hs-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .hs-row:last-child { border-bottom: none; }
+
+  .hs-row-label {
+    flex: 1;
+    font-size: 13px;
+    color: var(--text);
+  }
+  .hs-row-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  select {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 12px;
+    padding: 6px 10px;
+    min-width: 130px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type=text], input[type=url], input[type=color] {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 12px;
+    padding: 6px 10px;
+    outline: none;
+  }
+  input[type=text]:focus, input[type=url]:focus { border-color: rgba(135,166,166,0.35); }
+
+  input[type=color] {
+    width: 36px;
+    height: 30px;
+    padding: 3px;
+    cursor: pointer;
+    border-radius: 8px;
+  }
+
+  .hs-slider-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  input[type=range] {
+    -webkit-appearance: none;
+    width: 110px;
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(255,255,255,0.1);
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+  }
+
+  .hs-slider-val {
+    font-size: 11px;
+    color: var(--text-muted);
+    min-width: 30px;
+    text-align: right;
+  }
+
+  /* ── Toggle ──────────────────────────────────────────────────────────────── */
+  .hs-toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .hs-toggle-row:last-child { border-bottom: none; }
+  .hs-toggle-label { flex: 1; font-size: 13px; color: var(--text); }
+  .hs-toggle-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+  .hs-toggle {
+    position: relative;
+    width: 36px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+  .hs-toggle input { opacity: 0; width: 0; height: 0; }
+  .hs-toggle-track {
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.1);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.18s;
+  }
+  .hs-toggle input:checked + .hs-toggle-track { background: var(--accent-dim); border: 0.5px solid rgba(135,166,166,0.3); }
+  .hs-toggle-track::after {
+    content: '';
+    position: absolute;
+    left: 3px;
+    top: 3px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.4);
+    transition: transform 0.18s ease, background 0.18s;
+  }
+  .hs-toggle input:checked + .hs-toggle-track::after {
+    transform: translateX(16px);
+    background: var(--accent);
+  }
+
+  /* ── Custom URL hint ─────────────────────────────────────────────────────── */
+  .hs-custom-hint {
+    display: none;
+    margin-top: 10px;
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+  .hs-custom-hint.show { display: block; }
+  .hs-custom-hint strong { color: var(--text); font-weight: 500; }
+  .hs-custom-hint code {
+    background: rgba(255,255,255,0.07);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-family: monospace;
+    font-size: 11px;
+    color: var(--accent);
+  }
+
+  .hs-custom-url-row { display: none; margin-top: 8px; }
+  .hs-custom-url-row.show { display: flex; }
+  .hs-custom-url-row input { width: 100%; }
+
+  /* ── Keywords table ──────────────────────────────────────────────────────── */
+  .hs-kw-list { display: flex; flex-direction: column; gap: 6px; }
+
+  .hs-kw-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 10px;
+  }
+
+  .hs-kw-item input[type=text] {
+    background: rgba(255,255,255,0.05);
+    border-color: rgba(255,255,255,0.06);
+    padding: 4px 8px;
+  }
+
+  .hs-kw-badge {
+    font-size: 11px;
+    color: var(--accent);
+    background: var(--accent-dim);
+    padding: 2px 8px;
+    border-radius: 5px;
+    min-width: 34px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .hs-kw-label { flex: 1; font-size: 12px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .hs-del-btn {
+    background: none;
+    border: none;
+    color: rgba(255,255,255,0.2);
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+    padding: 2px 4px;
+    border-radius: 5px;
+    transition: color 0.12s, background 0.12s;
+    flex-shrink: 0;
+  }
+  .hs-del-btn:hover { color: var(--red); background: rgba(224,92,92,0.1); }
+
+  .hs-add-row {
+    display: grid;
+    grid-template-columns: 60px 1fr 1fr;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .hs-add-row input { width: 100%; }
+
+  .hs-add-btn {
+    margin-top: 6px;
+    background: var(--accent-dim);
+    color: var(--accent);
+    border: 0.5px solid rgba(135,166,166,0.2);
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    width: 100%;
+    transition: background 0.12s;
+  }
+  .hs-add-btn:hover { background: rgba(135,166,166,0.22); }
+
+  /* ── Bookmarks ───────────────────────────────────────────────────────────── */
+  .hs-bm-list { display: flex; flex-direction: column; gap: 6px; }
+
+  .hs-bm-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 10px;
+  }
+
+  .hs-bm-icon-preview {
+    width: 22px;
+    height: 22px;
+    border-radius: 5px;
+    object-fit: contain;
+    flex-shrink: 0;
+    background: rgba(255,255,255,0.06);
+  }
+
+  .hs-bm-fields { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .hs-bm-fields input { width: 100%; font-size: 11px; padding: 4px 8px; }
+
+  .hs-bm-add-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .hs-bm-add-grid input { width: 100%; }
+
+  .hs-icon-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .hs-icon-row input[type=url] { flex: 1; }
+  .hs-autofetch-btn {
+    background: rgba(255,255,255,0.06);
+    border: 0.5px solid var(--border);
+    border-radius: 7px;
+    color: var(--text-muted);
+    font-size: 11px;
+    padding: 5px 9px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.12s, color 0.12s;
+  }
+  .hs-autofetch-btn:hover { background: rgba(255,255,255,0.1); color: var(--text); }
+
+  /* ── Info box ────────────────────────────────────────────────────────────── */
+  .hs-info {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.65;
+  }
+  .hs-info + .hs-info { margin-top: 8px; }
+
+  .hs-kbd {
+    display: inline-block;
+    background: rgba(255,255,255,0.08);
+    border: 0.5px solid rgba(255,255,255,0.14);
+    border-radius: 5px;
+    padding: 1px 6px;
+    font-size: 11px;
+    font-family: monospace;
+    color: var(--accent);
+  }
+</style>
+</head>
+<body>
+
+<div class="hs-header">
+  <div class="hs-logo">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="22" y2="22"/></svg>
+  </div>
+  <div class="hs-header-text">
+    <h1>Helium Spotlight</h1>
+    <p>Quick-launch overlay for Helium browser</p>
+  </div>
+  <button class="hs-save-btn" id="saveBtn">Save</button>
+</div>
+
+<div class="hs-tabs">
+  <div class="hs-tab active" data-tab="general">General</div>
+  <div class="hs-tab" data-tab="keywords">Keywords</div>
+  <div class="hs-tab" data-tab="bookmarks">Bookmarks</div>
+  <div class="hs-tab" data-tab="appearance">Appearance</div>
+</div>
+
+<!-- ══ GENERAL ══════════════════════════════════════════════════════════════ -->
+<div class="hs-panel active" id="tab-general">
+
+  <div class="hs-section">
+    <div class="hs-section-title">Search engine</div>
+
+    <div class="hs-row">
+      <div class="hs-row-label">Default engine</div>
+      <select id="defaultEngine">
+        <option value="Google">Google</option>
+        <option value="Brave">Brave Search</option>
+        <option value="DuckDuckGo">DuckDuckGo</option>
+        <option value="Kagi">Kagi</option>
+        <option value="Custom">Custom…</option>
+      </select>
+    </div>
+
+    <div class="hs-custom-hint" id="customHint">
+      <strong>Setting up a custom search engine</strong><br><br>
+      Paste the full search URL for whichever engine you want, and put <code>{query}</code> where the search terms would go. For example, if you wanted to use Startpage, you'd put something like:<br><br>
+      <code>https://www.startpage.com/search?q={query}</code><br><br>
+      Most search engines follow this pattern — just search for something normally, then look at the URL and swap out what you typed for <code>{query}</code>.
+    </div>
+
+    <div class="hs-custom-url-row" id="customUrlRow">
+      <input type="url" id="customEngineUrl" placeholder="https://example.com/search?q={query}" />
+    </div>
+  </div>
+
+  <div class="hs-section">
+    <div class="hs-section-title">How to use</div>
+    <div class="hs-info">
+      Press <span class="hs-kbd">Ctrl+Space</span> on any page to open the overlay.<br>
+      Type a search query and press <span class="hs-kbd">Enter</span> to search, or paste a URL to navigate directly.
+    </div>
+    <div class="hs-info" style="margin-top:8px">
+      Type a <strong>keyword</strong> like <span class="hs-kbd">yt</span> followed by a space to search on that specific site — for example, <span class="hs-kbd">yt lo-fi music</span> goes straight to YouTube. Set up your keywords in the Keywords tab.
+    </div>
+    <div class="hs-info" style="margin-top:8px">
+      Press <span class="hs-kbd">Esc</span> to dismiss. If a keyword is active, Esc clears it back to normal search first. Press <span class="hs-kbd">↑↓</span> to navigate keyword suggestions, <span class="hs-kbd">Tab</span> to cycle through them.
+    </div>
+  </div>
+</div>
+
+<!-- ══ KEYWORDS ══════════════════════════════════════════════════════════════ -->
+<div class="hs-panel" id="tab-keywords">
+  <div class="hs-section">
+    <div class="hs-section-title">Action keywords</div>
+    <div class="hs-info" style="margin-bottom:12px">
+      Type a keyword followed by a space in the spotlight to route your search to a specific site. Works like Flow Launcher's web search — <span class="hs-kbd">yt cats</span> searches YouTube for cats, <span class="hs-kbd">r homelab</span> searches Reddit.
+    </div>
+    <div class="hs-kw-list" id="kwList"></div>
+  </div>
+
+  <div class="hs-section">
+    <div class="hs-section-title">Add keyword</div>
+    <div class="hs-add-row">
+      <input type="text" id="newKwKeyword" placeholder="keyword" maxlength="10" />
+      <input type="text" id="newKwLabel" placeholder="Display name" />
+      <input type="text" id="newKwUrl" placeholder="https://site.com/search?q=" />
+    </div>
+    <button class="hs-add-btn" id="addKwBtn">+ Add keyword</button>
+  </div>
+</div>
+
+<!-- ══ BOOKMARKS ══════════════════════════════════════════════════════════════ -->
+<div class="hs-panel" id="tab-bookmarks">
+  <div class="hs-section">
+    <div class="hs-section-title">Quick bookmarks <span style="color:var(--text-muted); font-weight:400; text-transform:none; letter-spacing:0; font-size:10px; margin-left:4px">— up to 5</span></div>
+    <div class="hs-info" style="margin-bottom:12px">
+      These show at the bottom of the spotlight overlay as one-click shortcuts. Click "Auto-fetch icon" and it'll grab the favicon from the URL, or you can paste your own icon URL.
+    </div>
+    <div class="hs-bm-list" id="bmList"></div>
+  </div>
+
+  <div class="hs-section" id="bmAddSection">
+    <div class="hs-section-title">Add bookmark</div>
+    <div class="hs-bm-add-grid">
+      <input type="text" id="newBmTitle" placeholder="Title" />
+      <input type="url" id="newBmUrl" placeholder="https://…" />
+    </div>
+    <div class="hs-icon-row" style="margin-top:6px">
+      <input type="url" id="newBmIcon" placeholder="Icon URL (optional)" />
+      <button class="hs-autofetch-btn" id="autofetchBtn">Auto-fetch icon</button>
+    </div>
+    <button class="hs-add-btn" id="addBmBtn" style="margin-top:6px">+ Add bookmark</button>
+  </div>
+</div>
+
+<!-- ══ APPEARANCE ══════════════════════════════════════════════════════════════ -->
+<div class="hs-panel" id="tab-appearance">
+
+  <div class="hs-section">
+    <div class="hs-section-title">Background overlay</div>
+    <div class="hs-row">
+      <div class="hs-row-label">
+        Blur amount
+        <div class="hs-row-sub">How blurry the page behind the overlay looks</div>
+      </div>
+      <div class="hs-slider-wrap">
+        <input type="range" id="bgBlur" min="0" max="40" step="1" />
+        <span class="hs-slider-val" id="bgBlurVal">12px</span>
+      </div>
+    </div>
+    <div class="hs-row">
+      <div class="hs-row-label">
+        Overlay color
+        <div class="hs-row-sub">Tint color of the darkened background</div>
+      </div>
+      <input type="color" id="bgColor" value="#080a0e" />
+    </div>
+    <div class="hs-row">
+      <div class="hs-row-label">
+        Opacity
+        <div class="hs-row-sub">How dark the overlay sits over the page</div>
+      </div>
+      <div class="hs-slider-wrap">
+        <input type="range" id="bgOpacity" min="0" max="90" step="1" />
+        <span class="hs-slider-val" id="bgOpacityVal">50%</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hs-section">
+    <div class="hs-section-title">Spotlight bar</div>
+    <div class="hs-row">
+      <div class="hs-row-label">
+        Bar blur
+        <div class="hs-row-sub">Glass-effect blur behind the search bar itself</div>
+      </div>
+      <div class="hs-slider-wrap">
+        <input type="range" id="spotlightBlur" min="4" max="60" step="1" />
+        <span class="hs-slider-val" id="spotlightBlurVal">28px</span>
+      </div>
+    </div>
+    <div class="hs-row">
+      <div class="hs-row-label">
+        Bar color
+        <div class="hs-row-sub">Base color of the bar's frosted glass</div>
+      </div>
+      <input type="color" id="spotlightColor" value="#161a22" />
+    </div>
+    <div class="hs-row">
+      <div class="hs-row-label">
+        Bar transparency
+        <div class="hs-row-sub">How see-through the bar itself is</div>
+      </div>
+      <div class="hs-slider-wrap">
+        <input type="range" id="spotlightOpacity" min="10" max="98" step="1" />
+        <span class="hs-slider-val" id="spotlightOpacityVal">72%</span>
+      </div>
+    </div>
+    <div class="hs-row">
+      <div class="hs-row-label">
+        Bar width
+        <div class="hs-row-sub">Width of the search bar in pixels</div>
+      </div>
+      <div class="hs-slider-wrap">
+        <input type="range" id="spotlightWidth" min="400" max="820" step="10" />
+        <span class="hs-slider-val" id="spotlightWidthVal">620px</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hs-section">
+    <div class="hs-section-title">Text</div>
+    <div class="hs-row">
+      <div class="hs-row-label">Text color</div>
+      <input type="color" id="textColor" value="#f0f0f0" />
+    </div>
+    <div class="hs-row">
+      <div class="hs-row-label">
+        Font size
+        <div class="hs-row-sub">Size of the text you type in the bar</div>
+      </div>
+      <div class="hs-slider-wrap">
+        <input type="range" id="textSize" min="12" max="22" step="1" />
+        <span class="hs-slider-val" id="textSizeVal">16px</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="popup.js"></script>
+</body>
+</html>

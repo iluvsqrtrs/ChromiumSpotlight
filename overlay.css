@@ -1,0 +1,208 @@
+#hs-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+  /* bg blur and color set via JS from settings */
+  background: rgba(8, 10, 14, 0.5);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+#hs-overlay.hs-visible {
+  opacity: 1;
+  pointer-events: all;
+}
+
+#hs-box {
+  display: flex;
+  flex-direction: column;
+  /* width, background, blur set via JS */
+  width: 620px;
+  max-width: 90vw;
+  background: rgba(22, 26, 34, 0.72);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  border-radius: 16px;
+  border: 0.5px solid rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  transform: translateY(-10px) scale(0.98);
+  transition: transform 0.18s ease;
+}
+
+#hs-overlay.hs-visible #hs-box {
+  transform: translateY(0) scale(1);
+}
+
+#hs-input-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 20px;
+}
+
+#hs-search-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: rgba(255,255,255,0.35);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#hs-keyword-badge {
+  display: none;
+  align-items: center;
+  gap: 5px;
+  background: rgba(135, 166, 166, 0.18);
+  color: #87a6a6;
+  font-size: 12px;
+  padding: 3px 9px;
+  border-radius: 7px;
+  white-space: nowrap;
+  font-family: system-ui, sans-serif;
+  flex-shrink: 0;
+}
+
+#hs-keyword-badge.hs-show {
+  display: flex;
+}
+
+#hs-keyword-badge img {
+  width: 13px;
+  height: 13px;
+  border-radius: 2px;
+  object-fit: contain;
+}
+
+#hs-input {
+  flex: 1;
+  background: none;
+  border: none;
+  outline: none;
+  color: #f0f0f0;
+  font-size: 16px;
+  font-family: system-ui, sans-serif;
+  caret-color: #87a6a6;
+  min-width: 0;
+}
+
+#hs-input::placeholder {
+  color: rgba(255, 255, 255, 0.28);
+}
+
+#hs-hint {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.06);
+  padding: 3px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+  font-family: system-ui, sans-serif;
+  flex-shrink: 0;
+}
+
+#hs-suggestions {
+  display: none;
+  flex-direction: column;
+  border-top: 0.5px solid rgba(255, 255, 255, 0.07);
+}
+
+#hs-suggestions.hs-show {
+  display: flex;
+}
+
+.hs-suggestion-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 20px;
+  cursor: pointer;
+  font-family: system-ui, sans-serif;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.6);
+  transition: background 0.1s;
+}
+
+.hs-suggestion-item:hover,
+.hs-suggestion-item.hs-active {
+  background: rgba(255, 255, 255, 0.05);
+  color: #f0f0f0;
+}
+
+.hs-suggestion-item img,
+.hs-suggestion-item svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  opacity: 0.55;
+}
+
+.hs-suggestion-item .hs-sug-label {
+  flex: 1;
+}
+
+.hs-suggestion-item .hs-sug-keyword {
+  font-size: 11px;
+  color: rgba(135, 166, 166, 0.7);
+  background: rgba(135, 166, 166, 0.1);
+  padding: 2px 7px;
+  border-radius: 5px;
+}
+
+/* Bookmarks strip */
+#hs-bookmarks {
+  display: flex;
+  gap: 0;
+  border-top: 0.5px solid rgba(255, 255, 255, 0.07);
+  padding: 0;
+}
+
+.hs-bookmark {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: 1;
+  padding: 9px 12px;
+  cursor: pointer;
+  font-family: system-ui, sans-serif;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.45);
+  text-decoration: none;
+  transition: background 0.12s, color 0.12s;
+  border-right: 0.5px solid rgba(255,255,255,0.06);
+  min-width: 0;
+  overflow: hidden;
+}
+
+.hs-bookmark:last-child {
+  border-right: none;
+}
+
+.hs-bookmark:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.hs-bookmark img {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.hs-bookmark span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
